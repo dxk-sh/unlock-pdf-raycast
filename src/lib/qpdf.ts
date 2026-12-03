@@ -94,6 +94,7 @@ export async function unlockPdf(
           await fs.rename(tempPath, outputPath);
           return passwordIndex;
         }
+        if (process.platform !== "win32") await fs.chmod(tempPath, 0o600);
         try {
           await fs.copyFile(tempPath, outputPath, constants.COPYFILE_EXCL);
         } catch (copyError) {
