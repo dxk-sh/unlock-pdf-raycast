@@ -147,6 +147,13 @@ test("does not overwrite an existing unlocked PDF and cleans temporary files", {
   assert.equal((await fs.readdir(directory)).length, 2);
 });
 
+test("keeps an unlocked copy readable only by its owner on POSIX", { skip: skip || process.platform === "win32" }, async (t) => {
+  const { input, output } = await fixture(t);
+  await fs.chmod(input, 0o600);
+  await unlockPdf(input, output, ["test-password"], qpdf);
+  assert.equal((await fs.stat(output)).mode & 0o777, 0o600);
+});
+
 test("a blank suffix replaces the original only after successful decryption", { skip }, async (t) => {
   const { directory, input } = await fixture(t);
   if (process.platform !== "win32") await fs.chmod(input, 0o600);
